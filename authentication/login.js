@@ -1,5 +1,5 @@
 import bcrypt from 'bcrypt';
-import {db} from '../app.js';
+import { db } from '../app.js';
 import { generateToken } from '../utils/utils.js';
 
 // Function to login a user
@@ -7,9 +7,13 @@ export async function login(req, res) {
     try {
         const { email, password } = req.body;
 
+        if (!email || !password) {
+            return res.status(400).json({ message: 'Email and password are required' });
+        }
+
         // Check if user exists by email
         const [result] = await db.promise().query('SELECT * FROM users WHERE email = ?', [email]);
-        const user = result[0];        
+        const user = result[0];
 
         if (!user) {
             return res.status(404).json({ message: 'Email or password incorrect' });
@@ -19,19 +23,19 @@ export async function login(req, res) {
         const passwordMatch = await bcrypt.compare(password, user.password);
         if (!passwordMatch) {
             return res.status(401).json({ message: 'Email or password incorrect' });
-        }        
+        }
 
         // Generate JWT token
         const token = generateToken(user.id);
-        console.log("token",token);
-        
 
-        // Attach the token to the response
+        // Never send the password hash back to the client
+        const { password: _password, ...safeUser } = user;
+
         res.status(200).json({
             success: true,
             status: 200,
             message: 'User logged in successfully',
-            data: user,
+            data: safeUser,
             token,
         });
     } catch (error) {

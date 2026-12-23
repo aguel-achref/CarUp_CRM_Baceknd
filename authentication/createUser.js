@@ -17,7 +17,7 @@ const transporter = nodemailer.createTransport({
 });
 
 export async function createUser(req, res) {
-  const { first_name, last_name, email, password, status } = req.body;
+  const { first_name, last_name, email, password } = req.body;
   const id = uuidv4();
 
   try {
@@ -52,11 +52,8 @@ export async function createUser(req, res) {
       });
     }
 
-    const validStatuses = ["ADMIN", "CLIENT"];
-    const userStatus =
-      status && validStatuses.includes(status.toUpperCase())
-        ? status.toUpperCase()
-        : "CLIENT";
+    // Everyone created through this route is a normal user
+    const userStatus = "CLIENT";
 
     // Check if email already exists
     const [existingUser] = await db
@@ -85,18 +82,18 @@ export async function createUser(req, res) {
       .promise()
       .query("SELECT * FROM users WHERE id = ?", [id]);
 
-    const user = rows[0];
+    const { password: _password, ...user } = rows[0];
 
     // Send email (does NOT affect API response)
     transporter
       .sendMail({
-        from: `"Rent Car" <${process.env.EMAIL}>`,
+        from: `"Car Sales CRM" <${process.env.EMAIL}>`,
         to: email,
-        subject: "Welcome to Rent Car",
+        subject: "Welcome to Car Sales CRM",
         html: `
           <h2>Welcome ${first_name}!</h2>
           <p>Your account has been successfully created.</p>
-          <p>Thank you for joining Rent Car.</p>
+          <p>You can now sign in to Car Sales CRM.</p>
         `,
       })
       .then(() => console.log("Email sent successfully"))
