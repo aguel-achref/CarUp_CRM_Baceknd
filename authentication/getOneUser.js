@@ -1,4 +1,4 @@
-import { db } from '../app.js';
+import { pool } from "../utils/db.js";
 
 // Function to delete a user
 export async function getOneUser(req, res) {
@@ -6,7 +6,7 @@ export async function getOneUser(req, res) {
   try {
     const id = req.params.id;
    //get one user
-    const [user] = await db.promise().query('SELECT * FROM users WHERE id = ?', [id]);
+    const [user] = await pool.query('SELECT * FROM users WHERE id = ?', [id]);
    
     // Return success response
     return res.status(200).json({

@@ -1,8 +1,8 @@
-import { db } from "../app.js";
 import { v4 as uuidv4 } from "uuid";
 import bcrypt from "bcrypt";
 import nodemailer from "nodemailer";
 import dotenv from "dotenv";
+import { pool } from '../utils/db.js';
 
 dotenv.config();
 
@@ -71,7 +71,7 @@ export async function createUser(req, res) {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     // Insert user
-    await db.promise().query(
+    await pool.query(
       `INSERT INTO users (id, first_name, last_name, email, password, status)
        VALUES (?, ?, ?, ?, ?, ?)`,
       [id, first_name, last_name, email, hashedPassword, userStatus]

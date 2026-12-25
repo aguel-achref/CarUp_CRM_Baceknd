@@ -1,6 +1,6 @@
 import bcrypt from 'bcrypt';
-import { db } from '../app.js';
 import { generateToken } from '../utils/utils.js';
+import { pool } from '../utils/db.js';
 
 // Function to login a user
 export async function login(req, res) {
@@ -12,7 +12,7 @@ export async function login(req, res) {
         }
 
         // Check if user exists by email
-        const [result] = await db.promise().query('SELECT * FROM users WHERE email = ?', [email]);
+        const [result] = await pool.query('SELECT * FROM users WHERE email = ?', [email]);
         const user = result[0];
 
         if (!user) {

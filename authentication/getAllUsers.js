@@ -1,11 +1,10 @@
-import { db } from '../app.js';
-
+import { pool } from "../utils/db.js";
 // Function to delete a user
 export async function getAllUsers(req, res) {
 
   try {
    //get All users
-    const [users] = await db.promise().query('SELECT * FROM users');
+    const [users] = await pool.query('SELECT * FROM users');
     if (users.length === 0) {
       return res.status(404).json({ message: 'Users not found' });
     }

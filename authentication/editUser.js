@@ -1,4 +1,4 @@
-import { db } from '../app.js';
+import { pool } from "../utils/db.js";
 
 // Function to delete a user
 export async function editUser(req, res) {
@@ -7,14 +7,14 @@ export async function editUser(req, res) {
     const { first_name, last_name, email } = req.body;
     const id = req.params.id;
     //edit user
-    const [editedUser] = await db.promise().query('UPDATE users SET first_name = ?, last_name = ?, email = ? WHERE id = ?', [first_name, last_name,email,id]);
+    const [editedUser] = await pool.query('UPDATE users SET first_name = ?, last_name = ?, email = ? WHERE id = ?', [first_name, last_name,email,id]);
    
     if (editedUser.affectedRows === 0) {
       return res.status(404).json({ message: 'User not found' });
     }
    
     //get user deleted
-    const [user] = await db.promise().query('SELECT * FROM users WHERE id = ?', [id]);
+    const [user] = await pool.query('SELECT * FROM users WHERE id = ?', [id]);
    
     // Return success response
     return res.status(200).json({
