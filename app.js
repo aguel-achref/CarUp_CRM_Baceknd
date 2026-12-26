@@ -49,5 +49,6 @@ const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
+  console.log('DB target:', process.env.DB_HOST, process.env.DB_PORT, process.env.DB_SSL);
   startAlertScheduler();
 });
