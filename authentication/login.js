@@ -39,6 +39,7 @@ export async function login(req, res) {
             token,
         });
     } catch (error) {
+        console.log('LOGIN FAIL:', error.code, error.message, '| DB:', process.env.DB_HOST, process.env.DB_PORT);
         console.error('Error logging in user:', error);
         res.status(500).json({ message: 'Error logging in user' });
     }
